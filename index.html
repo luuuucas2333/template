@@ -4,7 +4,6 @@
 <head>
   <meta charset="UTF-8" />
   <title>海侨汇通个人开户表</title>
-  <!-- 引入 pdf-lib -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     body {
@@ -52,35 +51,35 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
       <div class="form-group">
         <label>Surname (姓) *</label>
-        <input type="text" id="surname" required />
+        <input type="text" id="surname" required value="SMITH" />
       </div>
       <div class="form-group">
         <label>Given Name (名) *</label>
-        <input type="text" id="givenName" required />
+        <input type="text" id="givenName" required value="JOHN" />
       </div>
 
       <div class="form-group">
         <label>Date of Birth (出生日期) *</label>
-        <input type="date" id="dob" required />
+        <input type="date" id="dob" required value="1985-03-15" />
       </div>
       <div></div>
 
       <div class="form-group">
         <label>Residential Address (家庭住址) *</label>
-        <input type="text" id="address" required />
+        <input type="text" id="address" required value="123 George Street" />
       </div>
       <div class="form-group">
         <label>Suburb (区) *</label>
-        <input type="text" id="suburb" required />
+        <input type="text" id="suburb" required value="SYDNEY" />
       </div>
 
       <div class="form-group">
         <label>State (州) *</label>
-        <input type="text" id="state" required />
+        <input type="text" id="state" required value="NSW" />
       </div>
       <div class="form-group">
         <label>Postcode (邮编) *</label>
-        <input type="text" id="postcode" required />
+        <input type="text" id="postcode" required value="2000" />
       </div>
 
       <div class="form-group">
@@ -89,28 +88,28 @@
       </div>
       <div class="form-group">
         <label>Mobile (手机) *</label>
-        <input type="text" id="mobile" required />
+        <input type="text" id="mobile" required value="+61 412 345 678" />
       </div>
 
       <div class="form-group">
         <label>Home/Biz No. (家庭/工作电话) *</label>
-        <input type="text" id="phone" required />
+        <input type="text" id="phone" required value="(02) 9876 5432" />
       </div>
       <div class="form-group">
         <label>Email (电子邮件) *</label>
-        <input type="email" id="email" required />
+        <input type="email" id="email" required value="john.smith@example.com" />
       </div>
 
       <div class="form-group">
         <label>Occupation (职业) *</label>
-        <input type="text" id="occupation" required />
+        <input type="text" id="occupation" required value="Software Engineer" />
       </div>
       <div class="form-group">
         <label>Contact App (通讯软件)</label>
         <select id="contactApp">
           <option value="">请选择</option>
           <option value="WeChat">WeChat</option>
-          <option value="WhatsApp">WhatsApp</option>
+          <option value="WhatsApp" selected>WhatsApp</option>
           <option value="Telegram">Telegram</option>
           <option value="Other">其他</option>
         </select>
@@ -118,7 +117,7 @@
 
       <div class="form-group">
         <label>Account No. (账户号)</label>
-        <input type="text" id="accountNo" />
+        <input type="text" id="accountNo" value="@john_smith_au" />
       </div>
     </div>
 
@@ -128,49 +127,34 @@
   <script>
     const { PDFDocument, rgb } = PDFLib;
 
-    // 填写位置（单位：pt，基于 A4 页面左下角为原点）
-    const FIELD_COORDS = [
-      // Surname (两处)
+    // 从您填写的 PDF 中提取的精确坐标（Y 已转换为 pdf-lib 的左下角坐标系）
+    const FIELDS = [
       { key: 'surname', x: 105, y: 710 },
       { key: 'surname', x: 255, y: 710 },
-      // Given Name
       { key: 'givenName', x: 415, y: 710 },
-      // Date of Birth (两处)
       { key: 'dob', x: 105, y: 672 },
       { key: 'dob', x: 255, y: 672 },
-      // Address (三处)
       { key: 'address', x: 105, y: 634 },
       { key: 'address', x: 255, y: 634 },
       { key: 'address', x: 415, y: 634 },
-      // Suburb
       { key: 'suburb', x: 105, y: 596 },
-      // State (两处)
       { key: 'state', x: 255, y: 596 },
       { key: 'state', x: 415, y: 596 },
-      // Postcode
       { key: 'postcode', x: 105, y: 558 },
-      // Country (两处)
       { key: 'country', x: 255, y: 558 },
       { key: 'country', x: 415, y: 558 },
-      // Mobile
       { key: 'mobile', x: 105, y: 520 },
-      // Phone (两处)
       { key: 'phone', x: 255, y: 520 },
       { key: 'phone', x: 415, y: 520 },
-      // Email
       { key: 'email', x: 105, y: 482 },
-      // Occupation (两处)
       { key: 'occupation', x: 255, y: 482 },
       { key: 'occupation', x: 415, y: 482 },
-      // Contact App
       { key: 'contactApp', x: 105, y: 444 },
-      // Account No. (两处)
       { key: 'accountNo', x: 255, y: 444 },
       { key: 'accountNo', x: 415, y: 444 }
     ];
 
     document.getElementById("generatePdf").addEventListener("click", async () => {
-      // 收集数据
       const data = {
         surname: document.getElementById("surname").value.trim(),
         givenName: document.getElementById("givenName").value.trim(),
@@ -188,7 +172,6 @@
         accountNo: document.getElementById("accountNo").value.trim(),
       };
 
-      // 验证必填项
       for (let [key, value] of Object.entries(data)) {
         if (!value && ['contactApp', 'accountNo'].indexOf(key) === -1) {
           alert(`请填写：${key}`);
@@ -197,31 +180,27 @@
       }
 
       try {
-        // 加载模板文件（必须与 HTML 同目录）
         const url = 'template.pdf';
         const pdfBytes = await fetch(url).then(res => res.arrayBuffer());
         const pdfDoc = await PDFDocument.load(pdfBytes);
         const page = pdfDoc.getPages()[0];
 
-        // 设置样式
         const fontSize = 10;
         const textColor = rgb(0, 0, 0); // 黑色
 
-        // 写入每个字段
-        for (const field of FIELD_COORDS) {
+        for (const field of FIELDS) {
           const value = data[field.key];
           if (value) {
             page.drawText(value, {
               x: field.x,
-              y: page.getHeight() - field.y - fontSize, // 转换为 pdf-lib 的坐标系（左下角为原点）
+              y: page.getHeight() - field.y - fontSize * 0.8, // 调整垂直对齐
               size: fontSize,
               color: textColor,
-              // 字体自动继承原 PDF（已嵌入中文字体）
+              font: undefined // 使用原 PDF 默认字体
             });
           }
         }
 
-        // 保存并下载
         const pdfBytesOut = await pdfDoc.save();
         const blob = new Blob([pdfBytesOut], { type: 'application/pdf' });
         const link = document.createElement('a');
@@ -232,7 +211,7 @@
       } catch (error) {
         console.error("PDF生成失败:", error);
         if (error.message.includes("fetch")) {
-          alert("未找到 template.pdf 文件，请确保它与本页面在同一文件夹中。");
+          alert("未找到 template.pdf 文件，请确保它与本页面在同一目录下。");
         } else {
           alert("生成失败：" + error.message);
         }
